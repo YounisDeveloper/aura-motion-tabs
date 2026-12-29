@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aura — motion tabs</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: dark;
+            font-family: Inter, "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at 50% 10%, #202b63 0, #0c1026 42%, #060813 100%);
+            color: #f7f8ff;
+        }
+
+        .app {
+            position: relative;
+            overflow: hidden;
+            width: min(380px, 100%);
+            padding: 26px;
+            border: 1px solid #ffffff24;
+            border-radius: 30px;
+            background: linear-gradient(145deg, #171d38ed, #0a0e21fa);
+            box-shadow: 0 30px 100px #0009, inset 0 1px #ffffff20;
+        }
+
+        .app::before {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            top: -160px;
+            right: -90px;
+            background: #796bff;
+            filter: blur(90px);
+            opacity: .27;
+            pointer-events: none;
+        }
+
+        .top,
+        .eyebrow,
+        .chart-head,
+        .foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .top {
+            position: relative;
+            margin-bottom: 32px;
+        }
+
+        .brand {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .18em;
+        }
+
+        .brand i {
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            margin-right: 8px;
+            border-radius: 10px;
+            font-style: normal;
+            color: #11152e;
+            background: #b9aaff;
+            box-shadow: 0 0 24px #a491ff88;
+        }
+
+        .badge {
+            color: #c2bfdc;
+            border: 1px solid #ffffff20;
+            border-radius: 99px;
+            padding: 6px 9px;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .eyebrow {
+            justify-content: flex-start;
+            gap: 8px;
+            color: #a89cf2;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .16em;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 20px;
+            height: 1px;
+            background: #a89cf2;
+        }
+
+        h1 {
+            position: relative;
+            font-size: 32px;
+            line-height: 1.02;
+            letter-spacing: -.055em;
+            margin: 13px 0 8px;
+        }
+
+        .intro {
+            color: #929ab9;
+            font-size: 13px;
+            margin: 0 0 22px;
+        }
+
+        .tabs {
+            position: relative;
+            display: flex;
+            padding: 5px;
+            gap: 3px;
+            border: 1px solid #ffffff14;
+            border-radius: 16px;
+            background: #090e21;
+        }
+
+        .indicator {
+            position: absolute;
+            top: 5px;
+            bottom: 5px;
+            left: 0;
+            width: var(--w, 0px);
+            transform: translateX(var(--x, 0px));
+            border: 1px solid #ffffff38;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #8e7aff, #564cc5);
+            box-shadow: 0 4px 18px #7468ff55, inset 0 1px #ffffff40;
+            transition: transform .55s cubic-bezier(.2, 1.3, .3, 1), width .55s cubic-bezier(.2, 1.3, .3, 1);
+            pointer-events: none;
+        }
+
+        .tab {
+            position: relative;
+            flex: 1;
+            border: 0;
+            padding: 10px 4px;
+            background: none;
+            color: #8991b1;
+            font: 600 12px inherit;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .tab[aria-selected="true"] {
+            color: white;
+        }
+
+        .tab:focus-visible {
+            outline: 2px solid #d1caff;
+            outline-offset: 2px;
+            border-radius: 9px;
+        }
+
+        .panel {
+            margin-top: 16px;
+            padding: 20px;
+            border: 1px solid #ffffff17;
+            border-radius: 21px;
+            background: linear-gradient(155deg, #202641, #141a32);
+        }
+
+        .label {
+            color: #a5acc5;
+            font-size: 11px;
+        }
+
+        .chip {
+            color: #94f2d1;
+            background: #5cdbb51a;
+            border: 1px solid #6dffc02c;
+            border-radius: 99px;
+            padding: 5px 8px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .metric {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-top: 9px;
+        }
+
+        .metric strong {
+            font-size: 38px;
+            letter-spacing: -.06em;
+            line-height: 1;
+        }
+
+        .metric span {
+            color: #a5acc5;
+            font-size: 12px;
+        }
+
+        .chart {
+            display: flex;
+            align-items: end;
+            gap: 9px;
+            height: 105px;
+            margin-top: 23px;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .bar {
+            flex: 1;
+            height: var(--h);
+            min-height: 6px;
+            border-radius: 7px 7px 2px 2px;
+            background: linear-gradient(to top, #504bba, #a79aff);
+            box-shadow: 0 0 18px #8a7aff30;
+            transition: height .65s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .bar:nth-child(2n) {
+            background: linear-gradient(to top, #345a91, #71d5df);
+        }
+
+        .axis {
+            display: flex;
+            justify-content: space-between;
+            color: #7f89aa;
+            font-size: 9px;
+            letter-spacing: .08em;
+            margin-top: 9px;
+        }
+
+        .foot {
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .note {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ffffff14;
+            border-radius: 16px;
+            background: #ffffff08;
+        }
+
+        .note b {
+            display: block;
+            margin-top: 7px;
+            font-size: 13px;
+        }
+
+        .note small {
+            color: #919bbd;
+            font-size: 10px;
+        }
+
+        .orbit {
+            color: #b4a7ff;
+            font-size: 20px;
+        }
+
+        .end {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            color: #7f89aa;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        @media (max-width: 420px) {
+            body {
+                background: #0a0e21;
+            }
+
+            .app {
+                border-radius: 0;
+                border: 0;
+                min-height: 100vh;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <header class="top">
+            <div class="brand"><i>✦</i>AURA</div><span class="badge">DEMO / 01</span>
+        </header>
+        <div class="eyebrow">YOUR CREATIVE RHYTHM</div>
+        <h1>Find your<br>flow.</h1>
+        <p class="intro">A little progress, beautifully in motion.</p>
+        <div class="tabs" role="tablist" aria-label="Time range">
+            <span class="indicator" aria-hidden="true"></span>
+            <button class="tab" id="tab-week" role="tab" aria-controls="insights" aria-selected="true"
+                tabindex="0">Week</button>
+            <button class="tab" id="tab-month" role="tab" aria-controls="insights" aria-selected="false"
+                tabindex="-1">Month</button>
+            <button class="tab" id="tab-year" role="tab" aria-controls="insights" aria-selected="false"
+                tabindex="-1">Year</button>
+        </div>
+        <section class="panel" id="insights" role="tabpanel" aria-labelledby="tab-week">
+            <div class="chart-head"><span class="label">Focus time · <span id="period">this week</span></span><span
+                    class="chip" id="change">↗ 12%</span></div>
+            <div class="metric"><strong id="value">24.8</strong><span>hours</span></div>
+            <div class="chart" aria-hidden="true">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+            <div class="axis"><span id="axis-start">MON</span><span>FOCUS ACTIVITY</span><span id="axis-end">SUN</span>
+            </div>
+        </section>
+        <div class="foot">
+            <div class="note"><small>BEST SESSION</small><b id="session">2h 40m</b></div>
+            <div class="note"><small>STREAK</small><b><span class="orbit">✧</span> <span id="streak">5 days</span></b>
+            </div>
+        </div>
+        <div class="end"><span>DESIGN × CODE</span><span>MADE TO MOVE ↗</span></div>
+    </main>
+    <script>
+        const data = [
+            { period: "this week", value: "24.8", change: "↗ 12%", session: "2h 40m", streak: "5 days", start: "MON", end: "SUN", bars: [40, 68, 49, 80, 62, 94, 72] },
+            { period: "this month", value: "98.2", change: "↗ 18%", session: "3h 15m", streak: "12 days", start: "WEEK 1", end: "WEEK 4", bars: [36, 54, 58, 70, 64, 80, 96] },
+            { period: "this year", value: "1,216", change: "↗ 24%", session: "4h 05m", streak: "28 days", start: "JAN", end: "DEC", bars: [30, 42, 55, 52, 69, 84, 100] }
+        ];
+        const tabs = [...document.querySelectorAll('.tab')];
+        const list = document.querySelector('.tabs');
+        const indicator = document.querySelector('.indicator');
+        const panel = document.querySelector('.panel');
+        const bars = [...document.querySelectorAll('.bar')];
+        let active = 0;
+        function position() { const tab = tabs[active]; indicator.style.setProperty('--x', tab.offsetLeft + 'px'); indicator.style.setProperty('--w', tab.offsetWidth + 'px'); }
+        function select(index, focus = false) {
+            active = (index + tabs.length) % tabs.length;
+            tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === active)); tab.tabIndex = i === active ? 0 : -1; });
+            if (focus) tabs[active].focus();
+            panel.setAttribute('aria-labelledby', tabs[active].id);
+            const item = data[active];
+            for (const key of ['period', 'value', 'change', 'session', 'streak']) document.getElementById(key).textContent = item[key];
+            document.getElementById('axis-start').textContent = item.start;
+            document.getElementById('axis-end').textContent = item.end;
+            bars.forEach((bar, i) => bar.style.setProperty('--h', item.bars[i] + '%'));
+            position();
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) panel.animate([{ opacity: .65, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 350, easing: 'ease-out' });
+        }
+        tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
+        list.addEventListener('keydown', event => { if (event.key === 'ArrowRight') { event.preventDefault(); select(active + 1, true); } else if (event.key === 'ArrowLeft') { event.preventDefault(); select(active - 1, true); } else if (event.key === 'Home') { event.preventDefault(); select(0, true); } else if (event.key === 'End') { event.preventDefault(); select(tabs.length - 1, true); } });
+        new ResizeObserver(position).observe(list);
+        select(0);
+    </script>
+</body>
+
+</html>
